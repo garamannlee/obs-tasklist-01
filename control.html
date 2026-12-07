@@ -9,7 +9,7 @@
       font-family: 'Segoe UI', system-ui, sans-serif;
       background: #f6f2ee;
       color: #3d332c;
-      max-width: 480px;
+      max-width: 500px;
       margin: 24px auto;
       padding: 0 16px 40px;
     }
@@ -31,13 +31,70 @@
       justify-content: space-between;
       align-items: center;
     }
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    h3 {
+      font-size: 12px;
+      color: #7c6756;
+      margin: 14px 0 8px;
+      padding-top: 10px;
+      border-top: 1px dashed #ebe2da;
+    }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .title-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: #faf7f4;
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .title-edit-row label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8c6d56;
+      white-space: nowrap;
+    }
+    .control-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #5e4f43;
+      display: flex;
+      justify-content: space-between;
+    }
+    .field label span { color: #9c7256; font-weight: 700; }
     input[type="text"], input[type="number"] {
       flex: 1;
       padding: 8px 10px;
       border: 1px solid #ddd;
       border-radius: 8px;
       font-size: 14px;
+      min-width: 0;
+    }
+    input[type="color"] {
+      width: 100%;
+      height: 36px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 2px;
+      background: #fff;
+      cursor: pointer;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #e88d5a;
+      cursor: pointer;
     }
     button {
       padding: 8px 14px;
@@ -76,8 +133,13 @@
   </div>
 
   <div id="appContent" class="hidden">
+    <!-- Icon Progress Controls -->
     <div class="card">
       <h2>Icon Progress Tracker</h2>
+      <div class="title-edit-row">
+        <label for="trackerTitleInput">Section Title</label>
+        <input type="text" id="trackerTitleInput" placeholder="e.g. Daily Progress (blank to hide)" />
+      </div>
       <div id="progressText" class="status">0 / 10 completed</div>
       <div class="row">
         <button id="minusBtn" class="secondary big-btn">-1 Undo</button>
@@ -90,8 +152,13 @@
       </div>
     </div>
 
+    <!-- Big Daily Goals -->
     <div class="card">
-      <h2>Today's Big Goals</h2>
+      <h2>Big Goals</h2>
+      <div class="title-edit-row">
+        <label for="goalsTitleInput">Section Title</label>
+        <input type="text" id="goalsTitleInput" placeholder="e.g. Today's Big Goals (blank to hide)" />
+      </div>
       <div class="row">
         <input type="text" id="goalInput" placeholder="Add a big goal..." />
         <button id="addGoalBtn">Add</button>
@@ -99,6 +166,7 @@
       <div id="goalsList"></div>
     </div>
 
+    <!-- Optional Subtasks -->
     <div class="card">
       <h2>
         Session Subtasks
@@ -107,6 +175,10 @@
           Show on stream
         </label>
       </h2>
+      <div class="title-edit-row">
+        <label for="subtasksTitleInput">Section Title</label>
+        <input type="text" id="subtasksTitleInput" placeholder="e.g. This Session (blank to hide)" />
+      </div>
       <div class="row">
         <input type="text" id="subtaskInput" placeholder="Add a session subtask..." />
         <button id="addSubtaskBtn">Add</button>
@@ -115,6 +187,54 @@
       <button id="clearSubtasksBtn" class="secondary" style="margin-top:10px; width:100%;">Clear All Subtasks</button>
     </div>
 
+    <!-- Appearance & Title Styling -->
+    <div class="card">
+      <h2>Appearance &amp; Section Titles</h2>
+
+      <div class="control-grid">
+        <div class="field">
+          <label for="bgColorInput">Background Color</label>
+          <input type="color" id="bgColorInput" value="#fffaf5" />
+        </div>
+        <div class="field">
+          <label for="borderColorInput">Widget Border Color</label>
+          <input type="color" id="borderColorInput" value="#ffffff" />
+        </div>
+        <div class="field full">
+          <label for="bgOpacityInput">Background Opacity <span id="bgOpacityVal">88%</span></label>
+          <input type="range" id="bgOpacityInput" min="0" max="100" value="88" />
+        </div>
+        <div class="field full">
+          <label for="borderWidthInput">Widget Border Width <span id="borderWidthVal">2px</span></label>
+          <input type="range" id="borderWidthInput" min="0" max="12" value="2" />
+        </div>
+      </div>
+
+      <h3>Section Title Styling</h3>
+      <div class="control-grid">
+        <div class="field">
+          <label for="titleColorInput">Title Font Color</label>
+          <input type="color" id="titleColorInput" value="#b58363" />
+        </div>
+        <div class="field">
+          <label for="titleBorderColorInput">Title Border Color</label>
+          <input type="color" id="titleBorderColorInput" value="#e6d5c5" />
+        </div>
+        <div class="field full">
+          <label for="titleFontSizeInput">Title Font Size <span id="titleFontSizeVal">12px</span></label>
+          <input type="range" id="titleFontSizeInput" min="10" max="32" value="12" />
+        </div>
+        <div class="field full">
+          <label for="titleBorderWidthInput">Title Border Width <span id="titleBorderWidthVal">0px</span></label>
+          <input type="range" id="titleBorderWidthInput" min="0" max="6" value="0" />
+        </div>
+      </div>
+
+      <button id="resetStyleBtn" class="secondary" style="width:100%; margin-top:6px;">Reset Style to Default</button>
+      <small>Set Background Opacity to 0% for a completely transparent overlay, or set any Border Width to 0px to hide the border.</small>
+    </div>
+
+    <!-- Custom Icons -->
     <div class="card">
       <h2>Custom Icons (Optional)</h2>
       <div class="row">
@@ -132,6 +252,23 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
     import { firebaseConfig } from "./config.js";
+
+    const DEFAULT_TITLES = {
+      goals: "Today's Big Goals",
+      subtasks: "This Session",
+      tracker: "Daily Progress"
+    };
+
+    const DEFAULT_STYLE = {
+      bgColor: "#fffaf5",
+      bgOpacity: 88,
+      borderColor: "#ffffff",
+      borderWidth: 2,
+      titleFontSize: 12,
+      titleColor: "#b58363",
+      titleBorderColor: "#e6d5c5",
+      titleBorderWidth: 0
+    };
 
     const params = new URLSearchParams(window.location.search);
     const secretKey = params.get("key");
@@ -151,10 +288,22 @@
         totalTasks: 10,
         completedTasks: 0,
         unfinishedIcon: "",
-        finishedIcon: ""
+        finishedIcon: "",
+        titles: { ...DEFAULT_TITLES },
+        style: { ...DEFAULT_STYLE }
       };
 
       const save = () => set(widgetRef, state);
+
+      let saveTimer = null;
+      const scheduleSave = () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(save, 150);
+      };
+
+      const setIfUnfocused = (el, val) => {
+        if (document.activeElement !== el) el.value = val;
+      };
 
       onValue(widgetRef, (snapshot) => {
         const data = snapshot.val();
@@ -166,7 +315,16 @@
             totalTasks: Number(data.totalTasks) || 10,
             completedTasks: Number(data.completedTasks) || 0,
             unfinishedIcon: data.unfinishedIcon || "",
-            finishedIcon: data.finishedIcon || ""
+            finishedIcon: data.finishedIcon || "",
+            titles: {
+              goals: data.titles?.goals !== undefined ? data.titles.goals : DEFAULT_TITLES.goals,
+              subtasks: data.titles?.subtasks !== undefined ? data.titles.subtasks : DEFAULT_TITLES.subtasks,
+              tracker: data.titles?.tracker !== undefined ? data.titles.tracker : DEFAULT_TITLES.tracker
+            },
+            style: {
+              ...DEFAULT_STYLE,
+              ...(data.style || {})
+            }
           };
         }
         render();
@@ -174,10 +332,33 @@
 
       function render() {
         document.getElementById("progressText").textContent = `${state.completedTasks} / ${state.totalTasks} completed`;
-        document.getElementById("totalInput").value = state.totalTasks;
+        setIfUnfocused(document.getElementById("totalInput"), state.totalTasks);
         document.getElementById("showSubtasksToggle").checked = state.showSubtasks;
-        document.getElementById("unfinishedIconInput").value = state.unfinishedIcon;
-        document.getElementById("finishedIconInput").value = state.finishedIcon;
+        setIfUnfocused(document.getElementById("unfinishedIconInput"), state.unfinishedIcon);
+        setIfUnfocused(document.getElementById("finishedIconInput"), state.finishedIcon);
+
+        // Titles
+        setIfUnfocused(document.getElementById("goalsTitleInput"), state.titles.goals);
+        setIfUnfocused(document.getElementById("subtasksTitleInput"), state.titles.subtasks);
+        setIfUnfocused(document.getElementById("trackerTitleInput"), state.titles.tracker);
+
+        // Style controls
+        const s = state.style;
+        setIfUnfocused(document.getElementById("bgColorInput"), s.bgColor);
+        setIfUnfocused(document.getElementById("bgOpacityInput"), s.bgOpacity);
+        document.getElementById("bgOpacityVal").textContent = `${s.bgOpacity}%`;
+
+        setIfUnfocused(document.getElementById("borderColorInput"), s.borderColor);
+        setIfUnfocused(document.getElementById("borderWidthInput"), s.borderWidth);
+        document.getElementById("borderWidthVal").textContent = `${s.borderWidth}px`;
+
+        setIfUnfocused(document.getElementById("titleColorInput"), s.titleColor);
+        setIfUnfocused(document.getElementById("titleBorderColorInput"), s.titleBorderColor);
+        setIfUnfocused(document.getElementById("titleFontSizeInput"), s.titleFontSize);
+        document.getElementById("titleFontSizeVal").textContent = `${s.titleFontSize}px`;
+
+        setIfUnfocused(document.getElementById("titleBorderWidthInput"), s.titleBorderWidth);
+        document.getElementById("titleBorderWidthVal").textContent = `${s.titleBorderWidth}px`;
 
         renderList("goalsList", state.goals, "goals");
         renderList("subtasksList", state.subtasks, "subtasks");
@@ -189,7 +370,7 @@
           <div class="item ${item.done ? 'done' : ''}">
             <label>
               <input type="checkbox" ${item.done ? 'checked' : ''} data-key="${key}" data-idx="${i}" />
-              <span>${item.text}</span>
+              <span>${escapeHtml(item.text)}</span>
             </label>
             <button class="del-btn" data-del="${key}" data-idx="${i}">✕</button>
           </div>
@@ -210,6 +391,13 @@
         });
       }
 
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      // Progress buttons
       document.getElementById("plusBtn").onclick = () => {
         if (state.completedTasks < state.totalTasks) {
           state.completedTasks++;
@@ -233,29 +421,65 @@
         save();
       };
 
-      document.getElementById("addGoalBtn").onclick = () => {
+      // Goals & Subtasks
+      const addGoal = () => {
         const input = document.getElementById("goalInput");
         if (!input.value.trim()) return;
         state.goals.push({ text: input.value.trim(), done: false });
         input.value = "";
         save();
       };
+      document.getElementById("addGoalBtn").onclick = addGoal;
+      document.getElementById("goalInput").onkeydown = (e) => { if (e.key === "Enter") addGoal(); };
 
-      document.getElementById("addSubtaskBtn").onclick = () => {
+      const addSubtask = () => {
         const input = document.getElementById("subtaskInput");
         if (!input.value.trim()) return;
         state.subtasks.push({ text: input.value.trim(), done: false });
         input.value = "";
         save();
       };
+      document.getElementById("addSubtaskBtn").onclick = addSubtask;
+      document.getElementById("subtaskInput").onkeydown = (e) => { if (e.key === "Enter") addSubtask(); };
 
       document.getElementById("showSubtasksToggle").onchange = (e) => {
         state.showSubtasks = e.target.checked;
         save();
       };
-
       document.getElementById("clearSubtasksBtn").onclick = () => {
         state.subtasks = [];
+        save();
+      };
+
+      // Custom section titles (auto-save as you type)
+      ["goals", "subtasks", "tracker"].forEach(key => {
+        document.getElementById(`${key}TitleInput`).oninput = (e) => {
+          state.titles[key] = e.target.value;
+          scheduleSave();
+        };
+      });
+
+      // Style controls (live sync to OBS)
+      const bindStyle = (inputId, prop, isNumber = false, labelId = null, suffix = "") => {
+        document.getElementById(inputId).oninput = (e) => {
+          const val = isNumber ? Number(e.target.value) : e.target.value;
+          state.style[prop] = val;
+          if (labelId) document.getElementById(labelId).textContent = `${val}${suffix}`;
+          scheduleSave();
+        };
+      };
+
+      bindStyle("bgColorInput", "bgColor");
+      bindStyle("bgOpacityInput", "bgOpacity", true, "bgOpacityVal", "%");
+      bindStyle("borderColorInput", "borderColor");
+      bindStyle("borderWidthInput", "borderWidth", true, "borderWidthVal", "px");
+      bindStyle("titleColorInput", "titleColor");
+      bindStyle("titleBorderColorInput", "titleBorderColor");
+      bindStyle("titleFontSizeInput", "titleFontSize", true, "titleFontSizeVal", "px");
+      bindStyle("titleBorderWidthInput", "titleBorderWidth", true, "titleBorderWidthVal", "px");
+
+      document.getElementById("resetStyleBtn").onclick = () => {
+        state.style = { ...DEFAULT_STYLE };
         save();
       };
 
