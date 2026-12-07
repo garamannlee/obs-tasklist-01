@@ -244,21 +244,21 @@
           <input type="color" id="titleColorInput" value="#b58363" />
         </div>
         <div class="field">
-          <label for="titleBorderColorInput">Title Border Color</label>
-          <input type="color" id="titleBorderColorInput" value="#e6d5c5" />
+          <label for="titleStrokeColorInput">Title Stroke Color</label>
+          <input type="color" id="titleStrokeColorInput" value="#ffffff" />
         </div>
         <div class="field full">
           <label for="titleFontSizeInput">Title Font Size <span id="titleFontSizeVal">12px</span></label>
           <input type="range" id="titleFontSizeInput" min="10" max="32" value="12" />
         </div>
         <div class="field full">
-          <label for="titleBorderWidthInput">Title Border Width <span id="titleBorderWidthVal">0px</span></label>
-          <input type="range" id="titleBorderWidthInput" min="0" max="6" value="0" />
+          <label for="titleStrokeWidthInput">Title Stroke Width <span id="titleStrokeWidthVal">0px</span></label>
+          <input type="range" id="titleStrokeWidthInput" min="0" max="10" step="0.5" value="0" />
         </div>
       </div>
 
       <button id="resetStyleBtn" class="secondary" style="width:100%; margin-top:6px;">Reset Style to Default</button>
-      <small>Set Background Opacity to 0% for a transparent overlay, or set any Border Width to 0px to hide the border.</small>
+      <small>Set Background Opacity to 0% for a transparent overlay, Widget Border Width to 0px to hide the box border, or Title Stroke Width to 0px for no text outline.</small>
     </div>
 
     <!-- 5. Custom Icons -->
@@ -293,8 +293,8 @@
       borderWidth: 2,
       titleFontSize: 12,
       titleColor: "#b58363",
-      titleBorderColor: "#e6d5c5",
-      titleBorderWidth: 0
+      titleStrokeColor: "#ffffff",
+      titleStrokeWidth: 0
     };
 
     const toArray = (v) =>
@@ -388,12 +388,12 @@
         document.getElementById("borderWidthVal").textContent = `${s.borderWidth}px`;
 
         setIfUnfocused(document.getElementById("titleColorInput"), s.titleColor);
-        setIfUnfocused(document.getElementById("titleBorderColorInput"), s.titleBorderColor);
+        setIfUnfocused(document.getElementById("titleStrokeColorInput"), s.titleStrokeColor);
         setIfUnfocused(document.getElementById("titleFontSizeInput"), s.titleFontSize);
         document.getElementById("titleFontSizeVal").textContent = `${s.titleFontSize}px`;
 
-        setIfUnfocused(document.getElementById("titleBorderWidthInput"), s.titleBorderWidth);
-        document.getElementById("titleBorderWidthVal").textContent = `${s.titleBorderWidth}px`;
+        setIfUnfocused(document.getElementById("titleStrokeWidthInput"), s.titleStrokeWidth);
+        document.getElementById("titleStrokeWidthVal").textContent = `${s.titleStrokeWidth}px`;
 
         renderList("goalsList", state.goals, "goals");
         renderList("subtasksList", state.subtasks, "subtasks");
@@ -509,9 +509,9 @@
       bindStyle("borderColorInput", "borderColor");
       bindStyle("borderWidthInput", "borderWidth", true, "borderWidthVal", "px");
       bindStyle("titleColorInput", "titleColor");
-      bindStyle("titleBorderColorInput", "titleBorderColor");
+      bindStyle("titleStrokeColorInput", "titleStrokeColor");
       bindStyle("titleFontSizeInput", "titleFontSize", true, "titleFontSizeVal", "px");
-      bindStyle("titleBorderWidthInput", "titleBorderWidth", true, "titleBorderWidthVal", "px");
+      bindStyle("titleStrokeWidthInput", "titleStrokeWidth", true, "titleStrokeWidthVal", "px");
 
       document.getElementById("resetStyleBtn").onclick = () => {
         state.style = { ...DEFAULT_STYLE };
