@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Study Tracker Overlay</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: transparent;
+      font-family: 'Quicksand', 'Nunito', 'Segoe UI', sans-serif;
+      color: #4a3f35;
+      overflow: hidden;
+    }
+
+    .widget {
+      width: 340px;
+      background: rgba(255, 250, 245, 0.88);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 24px rgba(74, 63, 53, 0.12);
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #b58363;
+      margin-bottom: 8px;
+    }
+
+    .goals-list, .subtasks-list {
+      list-style: none;
+      margin-bottom: 14px;
+    }
+
+    .goals-list li {
+      font-size: 15px;
+      font-weight: 700;
+      padding: 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subtasks-wrap {
+      border-top: 1.5px dashed #e6d5c5;
+      padding-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .subtasks-list li {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 3px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #6b5b4e;
+    }
+
+    .done {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e88d5a;
+      flex-shrink: 0;
+    }
+    .done .dot { background: #c5b6a8; }
+
+    .tracker-wrap {
+      border-top: 1.5px dashed #e6d5c5;
+      padding-top: 12px;
+    }
+
+    .tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .count-badge {
+      font-size: 12px;
+      font-weight: 800;
+      background: #f5e6d8;
+      color: #8c5a3c;
+      padding: 2px 9px;
+      border-radius: 12px;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      justify-items: center;
+    }
+
+    .task-icon {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease;
+    }
+
+    .task-icon img, .task-icon svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .task-icon.completed {
+      animation: pop 0.35s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="widgetRoot" class="widget hidden">
+    <div id="goalsSection">
+      <div class="section-title">Today's Big Goals</div>
+      <ul id="goalsList" class="goals-list"></ul>
+    </div>
+
+    <div id="subtasksSection" class="subtasks-wrap hidden">
+      <div class="section-title">This Session</div>
+      <ul id="subtasksList" class="subtasks-list"></ul>
+    </div>
+
+    <div class="tracker-wrap">
+      <div class="tracker-header">
+        <div class="section-title" style="margin:0;">Daily Progress</div>
+        <div id="countBadge" class="count-badge">0 / 10</div>
+      </div>
+      <div id="iconGrid" class="icon-grid"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    import { firebaseConfig } from "./config.js";
+
+    const params = new URLSearchParams(window.location.search);
+    const secretKey = params.get("key");
+
+    const WHITE_FOX_SVG = `
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 10L24 22H40L52 10L54 34C54 46 44 54 32 54C20 54 10 46 10 34L12 10Z" fill="#FFFFFF" stroke="#C8B6A6" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="23" cy="35" r="2.5" fill="#B5A495"/>
+        <circle cx="41" cy="35" r="2.5" fill="#B5A495"/>
+        <path d="M29 42L32 45L35 42H29Z" fill="#C8B6A6"/>
+      </svg>`;
+
+    const COLOR_FOX_SVG = `
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 10L24 22H40L52 10L54 34C54 46 44 54 32 54C20 54 10 46 10 34L12 10Z" fill="#F28C4B" stroke="#C4622D" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M15 16L22 23L14 27L15 16Z" fill="#5A3E36"/>
+        <path d="M49 16L42 23L50 27L49 16Z" fill="#5A3E36"/>
+        <path d="M11 36C16 36 22 42 32 53C20 53 11 46 11 36Z" fill="#FFF8F0"/>
+        <path d="M53 36C48 36 42 42 32 53C44 53 53 46 53 36Z" fill="#FFF8F0"/>
+        <circle cx="23" cy="35" r="2.8" fill="#3D2B24"/>
+        <circle cx="41" cy="35" r="2.8" fill="#3D2B24"/>
+        <path d="M28.5 42L32 45.5L35.5 42H28.5Z" fill="#3D2B24"/>
+      </svg>`;
+
+    if (secretKey) {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      const widgetRef = ref(db, secretKey);
+
+      onValue(widgetRef, (snapshot) => {
+        document.getElementById("widgetRoot").classList.remove("hidden");
+        const data = snapshot.val() || {};
+        const goals = data.goals || [];
+        const subtasks = data.subtasks || [];
+        const showSubtasks = Boolean(data.showSubtasks);
+        const total = Math.max(1, Number(data.totalTasks) || 10);
+        const completed = Math.min(total, Math.max(0, Number(data.completedTasks) || 0));
+        const unfinishedImg = (data.unfinishedIcon || "").trim();
+        const finishedImg = (data.finishedIcon || "").trim();
+
+        const goalsSection = document.getElementById("goalsSection");
+        const goalsList = document.getElementById("goalsList");
+        if (goals.length === 0) {
+          goalsSection.classList.add("hidden");
+        } else {
+          goalsSection.classList.remove("hidden");
+          goalsList.innerHTML = goals.map(g => `
+            <li class="${g.done ? 'done' : ''}">
+              <span class="dot"></span>
+              <span>${escapeHtml(g.text)}</span>
+            </li>
+          `).join("");
+        }
+
+        const subtasksSection = document.getElementById("subtasksSection");
+        const subtasksList = document.getElementById("subtasksList");
+        if (showSubtasks && subtasks.length > 0) {
+          subtasksSection.classList.remove("hidden");
+          subtasksList.innerHTML = subtasks.map(s => `
+            <li class="${s.done ? 'done' : ''}">
+              <span>${s.done ? '☑' : '☐'}</span>
+              <span>${escapeHtml(s.text)}</span>
+            </li>
+          `).join("");
+        } else {
+          subtasksSection.classList.add("hidden");
+        }
+
+        document.getElementById("countBadge").textContent = `${completed} / ${total}`;
+        const grid = document.getElementById("iconGrid");
+        let html = "";
+        for (let i = 0; i < total; i++) {
+          const isDone = i < completed;
+          const iconContent = isDone
+            ? (finishedImg ? `<img src="${escapeHtml(finishedImg)}" alt="done"/>` : COLOR_FOX_SVG)
+            : (unfinishedImg ? `<img src="${escapeHtml(unfinishedImg)}" alt="todo"/>` : WHITE_FOX_SVG);
+          html += `<div class="task-icon ${isDone ? 'completed' : ''}">${iconContent}</div>`;
+        }
+        grid.innerHTML = html;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+  </script>
+</body>
+</html>
