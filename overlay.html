@@ -29,9 +29,8 @@
       font-weight: 800;
       letter-spacing: 0.6px;
       color: var(--title-color, #b58363);
-      border: var(--title-border, none);
-      padding: var(--title-padding, 0);
-      border-radius: 8px;
+      -webkit-text-stroke: var(--title-stroke, 0px transparent);
+      paint-order: stroke fill;
       margin-bottom: 8px;
       line-height: 1.3;
     }
@@ -183,8 +182,8 @@
       borderWidth: 2,
       titleFontSize: 12,
       titleColor: "#b58363",
-      titleBorderColor: "#e6d5c5",
-      titleBorderWidth: 0
+      titleStrokeColor: "#ffffff",
+      titleStrokeWidth: 0
     };
 
     const toArray = (v) =>
@@ -230,7 +229,7 @@
       const opacity = Number(s.bgOpacity);
       const borderWidth = Math.max(0, Number(s.borderWidth) || 0);
       const titleFontSize = Math.max(8, Number(s.titleFontSize) || 12);
-      const titleBorderWidth = Math.max(0, Number(s.titleBorderWidth) || 0);
+      const titleStrokeWidth = Math.max(0, Number(s.titleStrokeWidth) || 0);
 
       root.style.setProperty("--widget-bg", hexToRgba(s.bgColor, opacity));
       root.style.setProperty("--widget-blur", opacity === 0 ? "none" : "blur(8px)");
@@ -239,8 +238,7 @@
 
       root.style.setProperty("--title-size", `${titleFontSize}px`);
       root.style.setProperty("--title-color", s.titleColor);
-      root.style.setProperty("--title-border", titleBorderWidth > 0 ? `${titleBorderWidth}px solid ${s.titleBorderColor}` : "none");
-      root.style.setProperty("--title-padding", titleBorderWidth > 0 ? "3px 9px" : "0");
+      root.style.setProperty("--title-stroke", titleStrokeWidth > 0 ? `${titleStrokeWidth}px ${s.titleStrokeColor}` : "0px transparent");
     }
 
     function setTitle(elId, text) {
