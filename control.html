@@ -35,9 +35,13 @@
     h3 {
       font-size: 12px;
       color: #7c6756;
-      margin: 14px 0 8px;
+      margin: 14px 0 10px;
       padding-top: 10px;
       border-top: 1px dashed #ebe2da;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
     .row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
     .title-edit-row {
@@ -130,6 +134,7 @@
     }
     .toggle-label {
       font-size: 13px;
+      font-weight: 600;
       text-transform: none;
       letter-spacing: 0;
       color: #3d332c;
@@ -237,28 +242,34 @@
         </div>
       </div>
 
-      <h3>Section Title Styling</h3>
+      <h3>
+        Section Title Styling
+        <label class="toggle-label">
+          <input type="checkbox" id="titleBgEnabledInput" checked />
+          Pill background
+        </label>
+      </h3>
       <div class="control-grid">
         <div class="field">
           <label for="titleColorInput">Title Font Color</label>
-          <input type="color" id="titleColorInput" value="#b58363" />
+          <input type="color" id="titleColorInput" value="#ffffff" />
         </div>
         <div class="field">
-          <label for="titleStrokeColorInput">Title Stroke Color</label>
-          <input type="color" id="titleStrokeColorInput" value="#ffffff" />
+          <label for="titleBgColorInput">Title Background Color</label>
+          <input type="color" id="titleBgColorInput" value="##c5a38c" />
         </div>
         <div class="field full">
           <label for="titleFontSizeInput">Title Font Size <span id="titleFontSizeVal">12px</span></label>
           <input type="range" id="titleFontSizeInput" min="10" max="32" value="12" />
         </div>
         <div class="field full">
-          <label for="titleStrokeWidthInput">Title Stroke Width <span id="titleStrokeWidthVal">0px</span></label>
-          <input type="range" id="titleStrokeWidthInput" min="0" max="10" step="0.5" value="0" />
+          <label for="titleBgOpacityInput">Title Background Opacity <span id="titleBgOpacityVal">100%</span></label>
+          <input type="range" id="titleBgOpacityInput" min="0" max="100" value="100" />
         </div>
       </div>
 
       <button id="resetStyleBtn" class="secondary" style="width:100%; margin-top:6px;">Reset Style to Default</button>
-      <small>Set Background Opacity to 0% for a transparent overlay, Widget Border Width to 0px to hide the box border, or Title Stroke Width to 0px for no text outline.</small>
+      <small>Uncheck Pill background (or slide opacity to 0%) to show plain text titles without a pill behind them.</small>
     </div>
 
     <!-- 5. Custom Icons -->
@@ -292,9 +303,10 @@
       borderColor: "#ffffff",
       borderWidth: 2,
       titleFontSize: 12,
-      titleColor: "#b58363",
-      titleStrokeColor: "#ffffff",
-      titleStrokeWidth: 0
+      titleColor: "#ffffff",
+      titleBgEnabled: true,
+      titleBgColor: "##c5a38c",
+      titleBgOpacity: 100
     };
 
     const toArray = (v) =>
@@ -387,13 +399,14 @@
         setIfUnfocused(document.getElementById("borderWidthInput"), s.borderWidth);
         document.getElementById("borderWidthVal").textContent = `${s.borderWidth}px`;
 
+        document.getElementById("titleBgEnabledInput").checked = Boolean(s.titleBgEnabled);
         setIfUnfocused(document.getElementById("titleColorInput"), s.titleColor);
-        setIfUnfocused(document.getElementById("titleStrokeColorInput"), s.titleStrokeColor);
+        setIfUnfocused(document.getElementById("titleBgColorInput"), s.titleBgColor);
         setIfUnfocused(document.getElementById("titleFontSizeInput"), s.titleFontSize);
         document.getElementById("titleFontSizeVal").textContent = `${s.titleFontSize}px`;
 
-        setIfUnfocused(document.getElementById("titleStrokeWidthInput"), s.titleStrokeWidth);
-        document.getElementById("titleStrokeWidthVal").textContent = `${s.titleStrokeWidth}px`;
+        setIfUnfocused(document.getElementById("titleBgOpacityInput"), s.titleBgOpacity);
+        document.getElementById("titleBgOpacityVal").textContent = `${s.titleBgOpacity}%`;
 
         renderList("goalsList", state.goals, "goals");
         renderList("subtasksList", state.subtasks, "subtasks");
@@ -508,10 +521,15 @@
       bindStyle("bgOpacityInput", "bgOpacity", true, "bgOpacityVal", "%");
       bindStyle("borderColorInput", "borderColor");
       bindStyle("borderWidthInput", "borderWidth", true, "borderWidthVal", "px");
+
+      document.getElementById("titleBgEnabledInput").onchange = (e) => {
+        state.style.titleBgEnabled = e.target.checked;
+        save();
+      };
       bindStyle("titleColorInput", "titleColor");
-      bindStyle("titleStrokeColorInput", "titleStrokeColor");
+      bindStyle("titleBgColorInput", "titleBgColor");
       bindStyle("titleFontSizeInput", "titleFontSize", true, "titleFontSizeVal", "px");
-      bindStyle("titleStrokeWidthInput", "titleStrokeWidth", true, "titleStrokeWidthVal", "px");
+      bindStyle("titleBgOpacityInput", "titleBgOpacity", true, "titleBgOpacityVal", "%");
 
       document.getElementById("resetStyleBtn").onclick = () => {
         state.style = { ...DEFAULT_STYLE };
