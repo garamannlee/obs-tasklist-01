@@ -30,6 +30,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     h3 {
       font-size: 12px;
@@ -107,7 +108,6 @@
     }
     button:hover { opacity: 0.9; }
     button.secondary { background: #e8dfd7; color: #4a3f35; }
-    button.big-btn { flex: 1; padding: 14px; font-size: 16px; }
     .item {
       display: flex;
       align-items: center;
@@ -118,8 +118,26 @@
     .item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
     .item.done span { text-decoration: line-through; opacity: 0.5; }
     .del-btn { background: transparent; color: #b56565; padding: 4px 8px; font-size: 13px; }
-    .status { font-size: 22px; font-weight: 800; text-align: center; margin: 8px 0 14px; }
-    .toggle-label { font-size: 13px; text-transform: none; color: #3d332c; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .pill-badge {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      background: #f5e6d8;
+      color: #8c5a3c;
+      padding: 3px 10px;
+      border-radius: 12px;
+    }
+    .toggle-label {
+      font-size: 13px;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #3d332c;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
     .error-box { background: #fdecec; color: #9b2c2c; padding: 16px; border-radius: 12px; font-weight: 600; }
     .hidden { display: none; }
     small { color: #888; display: block; margin-top: 6px; }
@@ -133,43 +151,30 @@
   </div>
 
   <div id="appContent" class="hidden">
-    <!-- Icon Progress Controls -->
+    <!-- 1. Today's Goal -->
     <div class="card">
-      <h2>Icon Progress Tracker</h2>
-      <div class="title-edit-row">
-        <label for="trackerTitleInput">Section Title</label>
-        <input type="text" id="trackerTitleInput" placeholder="e.g. Daily Progress (blank to hide)" />
-      </div>
-      <div id="progressText" class="status">0 / 10 completed</div>
-      <div class="row">
-        <button id="minusBtn" class="secondary big-btn">-1 Undo</button>
-        <button id="plusBtn" class="big-btn">+1 Complete</button>
-      </div>
-      <div class="row" style="margin-top: 12px;">
-        <input type="number" id="totalInput" min="1" max="50" value="10" />
-        <button id="setTotalBtn" class="secondary">Set Total</button>
-        <button id="resetProgressBtn" class="secondary">Reset to 0</button>
-      </div>
-    </div>
-
-    <!-- Big Daily Goals -->
-    <div class="card">
-      <h2>Big Goals</h2>
+      <h2>
+        Today's Goal
+        <label class="toggle-label">
+          <input type="checkbox" id="showGoalsToggle" checked />
+          Show on stream
+        </label>
+      </h2>
       <div class="title-edit-row">
         <label for="goalsTitleInput">Section Title</label>
-        <input type="text" id="goalsTitleInput" placeholder="e.g. Today's Big Goals (blank to hide)" />
+        <input type="text" id="goalsTitleInput" placeholder="e.g. Today's Goal (blank to hide)" />
       </div>
       <div class="row">
-        <input type="text" id="goalInput" placeholder="Add a big goal..." />
+        <input type="text" id="goalInput" placeholder="Add a goal for today..." />
         <button id="addGoalBtn">Add</button>
       </div>
       <div id="goalsList"></div>
     </div>
 
-    <!-- Optional Subtasks -->
+    <!-- 2. Session Goals -->
     <div class="card">
       <h2>
-        Session Subtasks
+        Session Goals
         <label class="toggle-label">
           <input type="checkbox" id="showSubtasksToggle" />
           Show on stream
@@ -177,17 +182,39 @@
       </h2>
       <div class="title-edit-row">
         <label for="subtasksTitleInput">Section Title</label>
-        <input type="text" id="subtasksTitleInput" placeholder="e.g. This Session (blank to hide)" />
+        <input type="text" id="subtasksTitleInput" placeholder="e.g. Session Goals (blank to hide)" />
       </div>
       <div class="row">
-        <input type="text" id="subtaskInput" placeholder="Add a session subtask..." />
+        <input type="text" id="subtaskInput" placeholder="Add a session goal..." />
         <button id="addSubtaskBtn">Add</button>
       </div>
       <div id="subtasksList"></div>
-      <button id="clearSubtasksBtn" class="secondary" style="margin-top:10px; width:100%;">Clear All Subtasks</button>
+      <button id="clearSubtasksBtn" class="secondary" style="margin-top:10px; width:100%;">Clear All Session Goals</button>
     </div>
 
-    <!-- Appearance & Title Styling -->
+    <!-- 3. Session Micro Tasks (Drives Icon Tracker) -->
+    <div class="card">
+      <h2>
+        Session Micro Tasks
+        <span id="progressText" class="pill-badge">0 / 0 icons</span>
+      </h2>
+      <div class="title-edit-row">
+        <label for="trackerTitleInput">Section Title</label>
+        <input type="text" id="trackerTitleInput" placeholder="e.g. Daily Progress (blank to hide)" />
+      </div>
+      <div class="row">
+        <input type="text" id="microTaskInput" placeholder="Add a micro task (adds 1 icon)..." />
+        <button id="addMicroTaskBtn">Add</button>
+      </div>
+      <div id="microTasksList"></div>
+      <div class="row" style="margin-top:10px; margin-bottom:0;">
+        <button id="uncheckMicroTasksBtn" class="secondary" style="flex:1;">Uncheck All</button>
+        <button id="clearMicroTasksBtn" class="secondary" style="flex:1;">Clear All</button>
+      </div>
+      <small>Each item adds 1 icon to the stream tracker. Checking an item off marks 1 icon complete. Task text stays private here.</small>
+    </div>
+
+    <!-- 4. Appearance & Title Styling -->
     <div class="card">
       <h2>Appearance &amp; Section Titles</h2>
 
@@ -231,10 +258,10 @@
       </div>
 
       <button id="resetStyleBtn" class="secondary" style="width:100%; margin-top:6px;">Reset Style to Default</button>
-      <small>Set Background Opacity to 0% for a completely transparent overlay, or set any Border Width to 0px to hide the border.</small>
+      <small>Set Background Opacity to 0% for a transparent overlay, or set any Border Width to 0px to hide the border.</small>
     </div>
 
-    <!-- Custom Icons -->
+    <!-- 5. Custom Icons -->
     <div class="card">
       <h2>Custom Icons (Optional)</h2>
       <div class="row">
@@ -254,8 +281,8 @@
     import { firebaseConfig } from "./config.js";
 
     const DEFAULT_TITLES = {
-      goals: "Today's Big Goals",
-      subtasks: "This Session",
+      goals: "Today's Goal",
+      subtasks: "Session Goals",
       tracker: "Daily Progress"
     };
 
@@ -270,6 +297,11 @@
       titleBorderWidth: 0
     };
 
+    const toArray = (v) =>
+      Array.isArray(v)
+        ? v.filter(Boolean)
+        : (v && typeof v === "object" ? Object.values(v).filter(Boolean) : []);
+
     const params = new URLSearchParams(window.location.search);
     const secretKey = params.get("key");
 
@@ -283,10 +315,10 @@
 
       let state = {
         goals: [],
+        showGoals: true,
         subtasks: [],
         showSubtasks: false,
-        totalTasks: 10,
-        completedTasks: 0,
+        microTasks: [],
         unfinishedIcon: "",
         finishedIcon: "",
         titles: { ...DEFAULT_TITLES },
@@ -309,11 +341,11 @@
         const data = snapshot.val();
         if (data) {
           state = {
-            goals: data.goals || [],
-            subtasks: data.subtasks || [],
+            goals: toArray(data.goals),
+            showGoals: data.showGoals !== undefined ? Boolean(data.showGoals) : true,
+            subtasks: toArray(data.subtasks),
             showSubtasks: Boolean(data.showSubtasks),
-            totalTasks: Number(data.totalTasks) || 10,
-            completedTasks: Number(data.completedTasks) || 0,
+            microTasks: toArray(data.microTasks),
             unfinishedIcon: data.unfinishedIcon || "",
             finishedIcon: data.finishedIcon || "",
             titles: {
@@ -331,8 +363,11 @@
       });
 
       function render() {
-        document.getElementById("progressText").textContent = `${state.completedTasks} / ${state.totalTasks} completed`;
-        setIfUnfocused(document.getElementById("totalInput"), state.totalTasks);
+        const totalIcons = state.microTasks.length;
+        const completedIcons = state.microTasks.filter(t => t.done).length;
+        document.getElementById("progressText").textContent = `${completedIcons} / ${totalIcons} icons`;
+
+        document.getElementById("showGoalsToggle").checked = state.showGoals;
         document.getElementById("showSubtasksToggle").checked = state.showSubtasks;
         setIfUnfocused(document.getElementById("unfinishedIconInput"), state.unfinishedIcon);
         setIfUnfocused(document.getElementById("finishedIconInput"), state.finishedIcon);
@@ -362,6 +397,7 @@
 
         renderList("goalsList", state.goals, "goals");
         renderList("subtasksList", state.subtasks, "subtasks");
+        renderList("microTasksList", state.microTasks, "microTasks");
       }
 
       function renderList(containerId, items, key) {
@@ -378,7 +414,7 @@
 
         el.querySelectorAll("input[type='checkbox']").forEach(cb => {
           cb.onchange = () => {
-            state[cb.dataset.key][cb.dataset.idx].done = cb.checked;
+            state[cb.dataset.key][Number(cb.dataset.idx)].done = cb.checked;
             save();
           };
         });
@@ -397,31 +433,7 @@
         }[m]));
       }
 
-      // Progress buttons
-      document.getElementById("plusBtn").onclick = () => {
-        if (state.completedTasks < state.totalTasks) {
-          state.completedTasks++;
-          save();
-        }
-      };
-      document.getElementById("minusBtn").onclick = () => {
-        if (state.completedTasks > 0) {
-          state.completedTasks--;
-          save();
-        }
-      };
-      document.getElementById("setTotalBtn").onclick = () => {
-        const val = Math.max(1, Math.min(50, Number(document.getElementById("totalInput").value) || 10));
-        state.totalTasks = val;
-        if (state.completedTasks > val) state.completedTasks = val;
-        save();
-      };
-      document.getElementById("resetProgressBtn").onclick = () => {
-        state.completedTasks = 0;
-        save();
-      };
-
-      // Goals & Subtasks
+      // Today's Goal
       const addGoal = () => {
         const input = document.getElementById("goalInput");
         if (!input.value.trim()) return;
@@ -431,7 +443,12 @@
       };
       document.getElementById("addGoalBtn").onclick = addGoal;
       document.getElementById("goalInput").onkeydown = (e) => { if (e.key === "Enter") addGoal(); };
+      document.getElementById("showGoalsToggle").onchange = (e) => {
+        state.showGoals = e.target.checked;
+        save();
+      };
 
+      // Session Goals
       const addSubtask = () => {
         const input = document.getElementById("subtaskInput");
         if (!input.value.trim()) return;
@@ -441,13 +458,31 @@
       };
       document.getElementById("addSubtaskBtn").onclick = addSubtask;
       document.getElementById("subtaskInput").onkeydown = (e) => { if (e.key === "Enter") addSubtask(); };
-
       document.getElementById("showSubtasksToggle").onchange = (e) => {
         state.showSubtasks = e.target.checked;
         save();
       };
       document.getElementById("clearSubtasksBtn").onclick = () => {
         state.subtasks = [];
+        save();
+      };
+
+      // Session Micro Tasks
+      const addMicroTask = () => {
+        const input = document.getElementById("microTaskInput");
+        if (!input.value.trim()) return;
+        state.microTasks.push({ text: input.value.trim(), done: false });
+        input.value = "";
+        save();
+      };
+      document.getElementById("addMicroTaskBtn").onclick = addMicroTask;
+      document.getElementById("microTaskInput").onkeydown = (e) => { if (e.key === "Enter") addMicroTask(); };
+      document.getElementById("uncheckMicroTasksBtn").onclick = () => {
+        state.microTasks = state.microTasks.map(t => ({ ...t, done: false }));
+        save();
+      };
+      document.getElementById("clearMicroTasksBtn").onclick = () => {
+        state.microTasks = [];
         save();
       };
 
