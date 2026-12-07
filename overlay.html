@@ -27,12 +27,14 @@
       display: inline-block;
       font-size: var(--title-size, 12px);
       font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--title-color, #b58363);
-      -webkit-text-stroke: var(--title-stroke, 0px transparent);
-      paint-order: stroke fill;
+      letter-spacing: 1px;
+      color: var(--title-color, #ffffff);
+      background: var(--title-bg, rgba(116, 146, 127, 1));
+      padding: var(--title-padding, 0.32em 1.05em);
+      border-radius: 999px;
       margin-bottom: 8px;
-      line-height: 1.3;
+      line-height: 1.2;
+      transition: background 0.15s ease, padding 0.15s ease;
     }
 
     .goals-list, .subtasks-list {
@@ -181,9 +183,10 @@
       borderColor: "#ffffff",
       borderWidth: 2,
       titleFontSize: 12,
-      titleColor: "#b58363",
-      titleStrokeColor: "#ffffff",
-      titleStrokeWidth: 0
+      titleColor: "#ffffff",
+      titleBgEnabled: true,
+      titleBgColor: "#74927f",
+      titleBgOpacity: 100
     };
 
     const toArray = (v) =>
@@ -204,144 +207,4 @@
         <path d="M12 10L24 22H40L52 10L54 34C54 46 44 54 32 54C20 54 10 46 10 34L12 10Z" fill="#F28C4B" stroke="#C4622D" stroke-width="3" stroke-linejoin="round"/>
         <path d="M15 16L22 23L14 27L15 16Z" fill="#5A3E36"/>
         <path d="M49 16L42 23L50 27L49 16Z" fill="#5A3E36"/>
-        <path d="M11 36C16 36 22 42 32 53C20 53 11 46 11 36Z" fill="#FFF8F0"/>
-        <path d="M53 36C48 36 42 42 32 53C44 53 53 46 53 36Z" fill="#FFF8F0"/>
-        <circle cx="23" cy="35" r="2.8" fill="#3D2B24"/>
-        <circle cx="41" cy="35" r="2.8" fill="#3D2B24"/>
-        <path d="M28.5 42L32 45.5L35.5 42H28.5Z" fill="#3D2B24"/>
-      </svg>`;
-
-    function hexToRgba(hex, opacityPercent) {
-      const clean = (hex || "#fffaf5").replace("#", "");
-      const full = clean.length === 3
-        ? clean.split("").map(c => c + c).join("")
-        : clean.padEnd(6, "0");
-      const r = parseInt(full.slice(0, 2), 16) || 0;
-      const g = parseInt(full.slice(2, 4), 16) || 0;
-      const b = parseInt(full.slice(4, 6), 16) || 0;
-      const a = Math.max(0, Math.min(100, Number(opacityPercent))) / 100;
-      return `rgba(${r}, ${g}, ${b}, ${a})`;
-    }
-
-    function applyStyles(rawStyle) {
-      const s = { ...DEFAULT_STYLE, ...(rawStyle || {}) };
-      const root = document.getElementById("widgetRoot");
-      const opacity = Number(s.bgOpacity);
-      const borderWidth = Math.max(0, Number(s.borderWidth) || 0);
-      const titleFontSize = Math.max(8, Number(s.titleFontSize) || 12);
-      const titleStrokeWidth = Math.max(0, Number(s.titleStrokeWidth) || 0);
-
-      root.style.setProperty("--widget-bg", hexToRgba(s.bgColor, opacity));
-      root.style.setProperty("--widget-blur", opacity === 0 ? "none" : "blur(8px)");
-      root.style.setProperty("--widget-shadow", opacity === 0 ? "none" : "0 8px 24px rgba(74, 63, 53, 0.12)");
-      root.style.setProperty("--widget-border", borderWidth > 0 ? `${borderWidth}px solid ${s.borderColor}` : "none");
-
-      root.style.setProperty("--title-size", `${titleFontSize}px`);
-      root.style.setProperty("--title-color", s.titleColor);
-      root.style.setProperty("--title-stroke", titleStrokeWidth > 0 ? `${titleStrokeWidth}px ${s.titleStrokeColor}` : "0px transparent");
-    }
-
-    function setTitle(elId, text) {
-      const el = document.getElementById(elId);
-      const trimmed = String(text ?? "").trim();
-      if (!trimmed) {
-        el.classList.add("hidden");
-      } else {
-        el.classList.remove("hidden");
-        el.textContent = trimmed;
-      }
-    }
-
-    let prevCompleted = 0;
-
-    if (secretKey) {
-      const app = initializeApp(firebaseConfig);
-      const db = getDatabase(app);
-      const widgetRef = ref(db, secretKey);
-
-      onValue(widgetRef, (snapshot) => {
-        document.getElementById("widgetRoot").classList.remove("hidden");
-        const data = snapshot.val() || {};
-        const goals = toArray(data.goals);
-        const showGoals = data.showGoals !== undefined ? Boolean(data.showGoals) : true;
-        const subtasks = toArray(data.subtasks);
-        const showSubtasks = Boolean(data.showSubtasks);
-        const microTasks = toArray(data.microTasks);
-
-        const total = microTasks.length;
-        const completed = microTasks.filter(t => t.done).length;
-        const unfinishedImg = (data.unfinishedIcon || "").trim();
-        const finishedImg = (data.finishedIcon || "").trim();
-
-        const titles = {
-          goals: data.titles?.goals !== undefined ? data.titles.goals : DEFAULT_TITLES.goals,
-          subtasks: data.titles?.subtasks !== undefined ? data.titles.subtasks : DEFAULT_TITLES.subtasks,
-          tracker: data.titles?.tracker !== undefined ? data.titles.tracker : DEFAULT_TITLES.tracker
-        };
-
-        applyStyles(data.style);
-        setTitle("goalsTitle", titles.goals);
-        setTitle("subtasksTitle", titles.subtasks);
-        setTitle("trackerTitle", titles.tracker);
-
-        // 1. Today's Goal
-        const goalsSection = document.getElementById("goalsSection");
-        const goalsList = document.getElementById("goalsList");
-        const showGoalsVisible = showGoals && goals.length > 0;
-        if (showGoalsVisible) {
-          goalsSection.classList.remove("hidden");
-          goalsList.innerHTML = goals.map(g => `
-            <li class="${g.done ? 'done' : ''}">
-              <span class="dot"></span>
-              <span>${escapeHtml(g.text)}</span>
-            </li>
-          `).join("");
-        } else {
-          goalsSection.classList.add("hidden");
-        }
-
-        // 2. Session Goals
-        const subtasksSection = document.getElementById("subtasksSection");
-        const subtasksList = document.getElementById("subtasksList");
-        const showSubtasksVisible = showSubtasks && subtasks.length > 0;
-        if (showSubtasksVisible) {
-          subtasksSection.classList.remove("hidden");
-          subtasksSection.classList.toggle("has-divider", showGoalsVisible);
-          subtasksList.innerHTML = subtasks.map(s => `
-            <li class="${s.done ? 'done' : ''}">
-              <span>${s.done ? '☑' : '☐'}</span>
-              <span>${escapeHtml(s.text)}</span>
-            </li>
-          `).join("");
-        } else {
-          subtasksSection.classList.add("hidden");
-        }
-
-        // 3. Session Micro Tasks (Icons Only)
-        const trackerSection = document.getElementById("trackerSection");
-        trackerSection.classList.toggle("has-divider", showGoalsVisible || showSubtasksVisible);
-
-        document.getElementById("countBadge").textContent = `${completed} / ${total}`;
-        const grid = document.getElementById("iconGrid");
-        let html = "";
-        for (let i = 0; i < total; i++) {
-          const isDone = i < completed;
-          const shouldPop = isDone && i >= prevCompleted;
-          const iconContent = isDone
-            ? (finishedImg ? `<img src="${escapeHtml(finishedImg)}" alt="done"/>` : COLOR_FOX_SVG)
-            : (unfinishedImg ? `<img src="${escapeHtml(unfinishedImg)}" alt="todo"/>` : WHITE_FOX_SVG);
-          html += `<div class="task-icon ${shouldPop ? 'just-completed' : ''}">${iconContent}</div>`;
-        }
-        grid.innerHTML = html;
-        prevCompleted = completed;
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-  </script>
-</body>
-</html>
+        <path d="M11 36C16 36 22 42 32 53C20 53 11 46 11 3
