@@ -29,7 +29,7 @@
       font-weight: 800;
       letter-spacing: 1px;
       color: var(--title-color, #ffffff);
-      background: var(--title-bg, rgba(116, 146, 127, 1));
+      background: var(--title-bg, rgba(197, 163, 140, 1));
       padding: var(--title-padding, 0.32em 1.05em);
       border-radius: 999px;
       margin-bottom: 8px;
@@ -185,7 +185,7 @@
       titleFontSize: 12,
       titleColor: "#ffffff",
       titleBgEnabled: true,
-      titleBgColor: "##c5a38c",
+      titleBgColor: "#c5a38c",
       titleBgOpacity: 100
     };
 
@@ -207,4 +207,34 @@
         <path d="M12 10L24 22H40L52 10L54 34C54 46 44 54 32 54C20 54 10 46 10 34L12 10Z" fill="#F28C4B" stroke="#C4622D" stroke-width="3" stroke-linejoin="round"/>
         <path d="M15 16L22 23L14 27L15 16Z" fill="#5A3E36"/>
         <path d="M49 16L42 23L50 27L49 16Z" fill="#5A3E36"/>
-        <path d="M11 36C16 36 22 42 32 53C20 53 11 46 11 3
+        <path d="M11 36C16 36 22 42 32 53C20 53 11 46 11 36Z" fill="#FFF8F0"/>
+        <path d="M53 36C48 36 42 42 32 53C44 53 53 46 53 36Z" fill="#FFF8F0"/>
+        <circle cx="23" cy="35" r="2.8" fill="#3D2B24"/>
+        <circle cx="41" cy="35" r="2.8" fill="#3D2B24"/>
+        <path d="M28.5 42L32 45.5L35.5 42H28.5Z" fill="#3D2B24"/>
+      </svg>`;
+
+    function hexToRgba(hex, opacityPercent) {
+      const clean = (hex || "#fffaf5").replace("#", "");
+      const full = clean.length === 3
+        ? clean.split("").map(c => c + c).join("")
+        : clean.padEnd(6, "0");
+      const r = parseInt(full.slice(0, 2), 16) || 0;
+      const g = parseInt(full.slice(2, 4), 16) || 0;
+      const b = parseInt(full.slice(4, 6), 16) || 0;
+      const a = Math.max(0, Math.min(100, Number(opacityPercent))) / 100;
+      return `rgba(${r}, ${g}, ${b}, ${a})`;
+    }
+
+    function applyStyles(rawStyle) {
+      const s = { ...DEFAULT_STYLE, ...(rawStyle || {}) };
+      const root = document.getElementById("widgetRoot");
+      const opacity = Number(s.bgOpacity);
+      const borderWidth = Math.max(0, Number(s.borderWidth) || 0);
+      const titleFontSize = Math.max(8, Number(s.titleFontSize) || 12);
+      const titleBgEnabled = s.titleBgEnabled !== undefined ? Boolean(s.titleBgEnabled) : true;
+      const titleBgOpacity = Number(s.titleBgOpacity ?? 100);
+
+      root.style.setProperty("--widget-bg", hexToRgba(s.bgColor, opacity));
+      root.style.setProperty("--widget-blur", opacity === 0 ? "none" : "blur(8px)");
+      root.style.setProperty("--widget-shadow", opacity === 0 ? "none" : "0 8px 24px rgba(74, 63
